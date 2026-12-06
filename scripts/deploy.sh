@@ -43,7 +43,7 @@ fi
 
 # 5. Доставка файлов
 if ! rsync "${RSYNC_ARGS[@]}" \
-    -e "ssh -o BatchMode=yes -o ConnectTimeout=5" \
+   -e "C:/msys64/usr/bin/ssh.exe -i C:/Users/Тимоха/.ssh/devops_vm -F /dev/null -p 2222 -o BatchMode=yes -o ConnectTimeout=5" \
     "$LOCAL_DIR" "$REMOTE:$REMOTE_DIR/"; then
 
     echo "Ошибка: доставка не выполнена" >&2
