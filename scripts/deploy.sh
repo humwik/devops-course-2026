@@ -42,7 +42,7 @@ if [[ "$DRY_RUN" == true ]]; then
 fi
 
 # 5. Доставка файлов
-if ! "/c/msys64/usr/bin/rsync.exe" "${RSYNC_ARGS[@]}" \
+if ! MSYS2_ARG_CONV_EXCL='*' "/c/msys64/usr/bin/rsync.exe" "${RSYNC_ARGS[@]}" \
    -e "C:/msys64/usr/bin/ssh.exe -i C:/Users/Тимоха/.ssh/devops_vm -F /dev/null -p 2222 -o BatchMode=yes -o ConnectTimeout=5" \
     "$LOCAL_DIR" "$REMOTE:$REMOTE_DIR/"; then
 
