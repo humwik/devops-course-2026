@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 
 # Автоматическая проверка веб-сервера
@@ -33,6 +32,36 @@ check_key_permissions() {
     [[ "$permissions" == "600" ]]
 }
 
+# Проверка работы Docker
+check_docker() {
+    [[ "$(systemctl is-active docker)" == "active" ]]
+}
+
+# Проверка состояния контейнера PostgreSQL
+check_db_health() {
+    [[ "$(docker inspect -f '{{.State.Health.Status}}' app-db-1 2>/dev/null)" == "healthy" ]]
+}
+
+# Проверка, что порты приложения и PostgreSQL не открыты наружу
+check_ports() {
+    ss -tln | awk '
+        $4 ~ /:(5000|5432)$/ &&
+        $4 !~ /^127\.0\.0\.1:(5000|5432)$/ {
+            bad = 1
+        }
+        END {
+            exit bad
+        }
+    '
+}
+
+# Проверка прав доступа к файлу с секретами
+check_env_permissions() {
+    local permissions
+    permissions=$(stat -c '%a' /home/devops/app/.env) || return 1
+    [[ "$permissions" == "600" ]]
+}
+
 echo "=== АУДИТ ВЕБ-СЕРВЕРА ==="
 
 # 1. Nginx запущен
@@ -51,6 +80,18 @@ check "Нет файлов с открытой записью для всех" c
 
 # 5. Приватный ключ имеет права 600
 check "Права приватного ключа равны 600" check_key_permissions
+
+# 6. Docker запущен
+check "Docker запущен" check_docker
+
+# 7. PostgreSQL работает и здоров
+check "Контейнер PostgreSQL healthy" check_db_health
+
+# 8. Порты 5000 и 5432 не открыты наружу
+check "Порты приложения и БД защищены" check_ports
+
+# 9. Файл .env имеет права 600
+check "Права файла .env равны 600" check_env_permissions
 
 echo "=========================="
 
