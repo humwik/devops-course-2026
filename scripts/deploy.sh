@@ -5,12 +5,12 @@
 
 set -euo pipefail
 
-REMOTE="devops"
+REMOTE="devops@devops.local"
 REMOTE_DIR="/var/www/devops-site"
 SITE_URL="https://devops.local"
 CA_CERT="${HOME}/devops.crt"
 
-LOCAL_DIR="$(git rev-parse --show-toplevel)/site/"
+LOCAL_DIR="$(cygpath -u "$(git rev-parse --show-toplevel)/site/")"
 
 # 1. Разбор аргументов
 DRY_RUN=false
@@ -43,7 +43,7 @@ fi
 
 # 5. Доставка файлов
 if ! MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' "/c/msys64/usr/bin/rsync.exe" "${RSYNC_ARGS[@]}" \
-   -e "C:/msys64/usr/bin/ssh.exe -i C:/Users/Тимоха/.ssh/devops_vm -F /dev/null -p 2222 -o BatchMode=yes -o ConnectTimeout=5" \
+    -e "C:/msys64/usr/bin/ssh.exe -i C:/Users/Тимоха/.ssh/devops_vm -F /dev/null -p 2222 -o BatchMode=yes -o ConnectTimeout=5" \
     "$LOCAL_DIR" "$REMOTE:$REMOTE_DIR/"; then
 
     echo "Ошибка: доставка не выполнена" >&2
